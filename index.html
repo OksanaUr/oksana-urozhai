@@ -809,7 +809,7 @@
     <p class="kicker" style="text-align:center;">Запис</p>
     <h2 class="title" style="text-align:center; max-width:34ch; margin:0 auto 44px;">Оберіть зручний спосіб зв'язку</h2>
     <div class="booking-grid">
-      <form class="booking-form" id="bookingForm">
+      <form class="booking-form" id="bookingForm" action="https://formspree.io/f/mjybaovw" method="POST">
         <div class="field">
           <label for="name">Ім'я</label>
           <input type="text" id="name" name="name" required>
@@ -822,8 +822,8 @@
           <label for="message">Коротко про запит (необов'язково)</label>
           <textarea id="message" name="message"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Надіслати заявку</button>
-        <p class="form-note">Форма надсилає заявку напряму. Щоб вона запрацювала після публікації сайту, підключіть безкоштовний сервіс на кшталт Formspree чи Google Forms — я підкажу як.</p>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;" id="bookingSubmitBtn">Надіслати заявку</button>
+        <p class="form-note" id="formNote">Заявка надійде вам напряму на пошту.</p>
       </form>
 
       <div class="quick-options">
@@ -910,7 +910,34 @@
 
   document.getElementById('bookingForm').addEventListener('submit', function(e){
     e.preventDefault();
-    alert('Форма поки що демонстраційна. Підключіть Formspree або інший сервіс, щоб заявки надходили вам на пошту.');
+    const form = e.target;
+    const btn = document.getElementById('bookingSubmitBtn');
+    const note = document.getElementById('formNote');
+    btn.disabled = true;
+    btn.textContent = 'Надсилаємо...';
+    fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'Accept': 'application/json' }
+    }).then(response => {
+      if (response.ok) {
+        form.reset();
+        btn.textContent = 'Заявку надіслано ✓';
+        note.textContent = 'Дякуємо! Я зв\'яжусь з вами найближчим часом.';
+        note.style.color = 'var(--lime)';
+        note.style.fontWeight = '700';
+      } else {
+        btn.disabled = false;
+        btn.textContent = 'Надіслати заявку';
+        note.textContent = 'Щось пішло не так. Спробуйте, будь ласка, ще раз або напишіть напряму у Facebook чи Telegram.';
+        note.style.color = '#b23b3b';
+      }
+    }).catch(() => {
+      btn.disabled = false;
+      btn.textContent = 'Надіслати заявку';
+      note.textContent = 'Щось пішло не так. Спробуйте, будь ласка, ще раз або напишіть напряму у Facebook чи Telegram.';
+      note.style.color = '#b23b3b';
+    });
   });
 
   const certData = [{"title": "Військова психологія для психолога", "meta": "Психологічна кризова служба · Олена Масюк · 45 год · грудень 2024"}, {"title": "Психологія війни в сучасному світі", "meta": "Міжнародна наук.-практ. конференція · IAPTE · 24.01.2026"}, {"title": "Повернення з фронту: чому не буде «як раніше»", "meta": "Тренінговий центр Наталії Сабліної · 26.10.2025"}, {"title": "Як допомогти родині пройти шлях від невідомості до повернення", "meta": "Тренінговий центр Наталії Сабліної · 23.08.2025"}, {"title": "Коли війна всередині: глибинна комунікація", "meta": "Тренінговий центр Наталії Сабліної · 26.07.2025"}, {"title": "Актуальні підходи до роботи з травматичним горем", "meta": "МІПО / АПКТ · 24.11.2025"}, {"title": "Ведення психічних розладів на первинному рівні (mhGAP)", "meta": "Академія НСЗУ · 06.09.2025"}, {"title": "mhGAP. Рівень 2", "meta": "Академія НСЗУ · 01.10.2024"}, {"title": "Військова психологія: інтегративний підхід", "meta": "Міжнародний інститут психології · 02.04.2025"}, {"title": "Військова психологія: інтегративний підхід", "meta": "Українська асоціація арт-терапевтів · 02.04.2025"}, {"title": "Перша психологічна допомога під час та після війни", "meta": "МОН України / ІМЗО · 26.02.2023"}, {"title": "Невидимі наслідки легкої черепно-мозкової травми", "meta": "МІПО · 28.04.2026"}, {"title": "Актуальні підходи до роботи з травматичним горем. Частина 2", "meta": "МІПО · 24.04.2026"}, {"title": "МРО і КПТСР: клінічні маркери", "meta": "МІПО · 31.03.2026"}, {"title": "COUN 556: Основи травматерапії", "meta": "МІПО / Regent University · жовтень 2024"}, {"title": "Інструменти самопіклування для психологів (Selfcare)", "meta": "МІПО · 2025"}, {"title": "Психологічний супровід людей з травмою від війни", "meta": "ГО «Вільний вибір» · 13–14.06.2025"}, {"title": "Програма психологічної стабілізації військових", "meta": "Психологічна кризова служба · 9 год"}, {"title": "Техніки і правила консультування військових та їх сімей", "meta": "ГО «Прогресильні» · травень 2025"}];
